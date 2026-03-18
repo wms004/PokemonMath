@@ -3,39 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pokémon 數學對戰 v6 終極版</title>
+    <title>Pokémon 數學對戰 v6 修復版</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { background: linear-gradient(#a0d8ff, #90ee90); font-family: 'Courier New', monospace; }
         .retro-box { background: #fff; border: 4px solid #000; box-shadow: 4px 4px 0 #000; }
-        .hp-bar { height: 12px; background: #333; border: 2px solid #000; border-radius: 0; }
+        .hp-bar { height: 12px; background: #333; border: 2px solid #000; }
         .hp-fill { height: 100%; background: #00ff00; transition: width 0.5s; }
         .pokemon-img { image-rendering: pixelated; width: 110px; }
-        .grass { background: repeating-linear-gradient(45deg, #228b22, #228b22 10px, #006400 10px, #006400 20px); }
+        .grass { background: repeating-linear-gradient(45deg, #228b22, #228b22 10px, #006400 10px, #006400 20px); position: relative; overflow: hidden; }
         
-        /* 加強動畫 */
-        @keyframes water-wave { 0% { transform: translateX(0) rotate(0); opacity: 1; } 100% { transform: translateX(220px) rotate(720deg); opacity: 0; } }
-        .water-effect { position: absolute; width: 40px; height: 40px; background: cyan; border-radius: 50%; animation: water-wave 0.7s linear; }
+        /* 動畫加強 */
+        @keyframes water-wave { 0% {transform:translateX(0) rotate(0); opacity:1} 100%{transform:translateX(240px) rotate(720deg); opacity:0} }
+        .water-effect {position:absolute; width:45px; height:45px; background:cyan; border-radius:50%; animation:water-wave 0.7s linear; z-index:10;}
         
-        @keyframes fire-explode { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
-        .fire-effect { position: absolute; width: 70px; height: 70px; background: radial-gradient(red, orange); border-radius: 50%; animation: fire-explode 0.8s; }
+        @keyframes fire-explode {0%{transform:scale(0.3);opacity:1} 100%{transform:scale(3);opacity:0}}
+        .fire-effect {position:absolute; width:80px; height:80px; background:radial-gradient(red,orange); border-radius:50%; animation:fire-explode 0.8s; z-index:10;}
         
-        @keyframes grass-spin { 0% { transform: translateX(0) rotate(0); } 100% { transform: translateX(220px) rotate(1080deg); opacity: 0; } }
-        .grass-effect { position: absolute; width: 35px; height: 25px; background: lime; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); animation: grass-spin 0.8s linear; }
+        @keyframes grass-spin {0%{transform:translateX(0) rotate(0)} 100%{transform:translateX(240px) rotate(1080deg);opacity:0}}
+        .grass-effect {position:absolute; width:40px; height:30px; background:lime; clip-path:polygon(50% 0%,0% 100%,100% 100%); animation:grass-spin 0.8s linear; z-index:10;}
         
-        @keyframes normal-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
-        .normal-effect { position: absolute; width: 100px; height: 100px; background: yellow; opacity: 0.6; animation: normal-flash 0.8s; }
+        @keyframes flash {0%,100%{opacity:1} 50%{opacity:0.1}}
+        .crit-flash {position:absolute; width:130px; height:130px; background:yellow; opacity:0.7; animation:flash 0.5s 2; z-index:10;}
         
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
-        .shake { animation: shake 0.4s; }
-        
-        .crit-effect { transform: scale(1.2); transition: transform 0.3s; }
+        @keyframes shake {0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)}}
+        .shake {animation:shake 0.4s;}
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-2 overflow-hidden">
-    <div class="max-w-md w-full mx-auto bg-white border-4 border-black shadow-2xl overflow-hidden" style="height: 100vh; max-height: 640px;">
+    <div class="max-w-md w-full mx-auto bg-white border-4 border-black shadow-2xl overflow-hidden" style="height:100vh;max-height:640px;">
 
-        <!-- 選擇畫面（正面圖） -->
+        <!-- 選擇畫面 -->
         <div id="selection-screen" class="h-full flex flex-col justify-center p-6 overflow-y-auto">
             <h1 class="text-4xl font-bold text-center mb-8 text-black">選擇你的Pokemon！</h1>
             <div class="grid grid-cols-2 gap-4" id="pokemon-grid"></div>
@@ -43,45 +41,34 @@
 
         <!-- 戰鬥畫面 -->
         <div id="battle-screen" class="hidden h-full flex flex-col">
-
-            <!-- 敵人區（右上） -->
+            <!-- 敵人 -->
             <div class="flex justify-end p-3">
                 <div class="retro-box w-52 p-3">
-                    <div class="flex justify-between">
-                        <div><span id="enemy-name" class="font-bold text-lg"></span> Lv5</div>
-                        <div class="text-right">HP</div>
-                    </div>
+                    <div class="flex justify-between"><span id="enemy-name" class="font-bold text-lg"></span> Lv5 <span id="enemy-type"></span></div>
                     <div class="hp-bar mt-1"><div id="enemy-hp-fill" class="hp-fill w-full"></div></div>
-                    <div class="text-xs text-right mt-1"><span id="enemy-hp-text">100/100</span></div>
-                    <div class="text-xs mt-1">Type: <span id="enemy-type"></span></div>
+                    <div class="text-xs text-right"><span id="enemy-hp-text">100/100</span></div>
                 </div>
                 <img id="enemy-img" class="pokemon-img mt-6 -mr-4">
             </div>
 
-            <!-- 戰鬥場地（草地） -->
+            <!-- 場地 -->
             <div class="grass flex-1 relative" id="battle-arena">
-                <!-- 玩家小精靈（左下） -->
                 <img id="player-img" class="pokemon-img absolute bottom-8 left-8">
-                <!-- 玩家資訊框（右下） -->
                 <div class="retro-box absolute bottom-8 right-6 w-52 p-3">
-                    <div class="flex justify-between">
-                        <div><span id="player-name" class="font-bold text-lg"></span> Lv5</div>
-                        <div class="text-right">HP</div>
-                    </div>
+                    <div class="flex justify-between"><span id="player-name" class="font-bold text-lg"></span> Lv5 <span id="player-type"></span></div>
                     <div class="hp-bar mt-1"><div id="player-hp-fill" class="hp-fill w-full"></div></div>
-                    <div class="text-xs text-right mt-1"><span id="player-hp-text">100/100</span></div>
-                    <div class="text-xs mt-1">Type: <span id="player-type"></span></div>
+                    <div class="text-xs text-right"><span id="player-hp-text">100/100</span></div>
                 </div>
             </div>
 
-            <!-- 底部動作框 -->
+            <!-- 動作區 -->
             <div id="action-area" class="retro-box bg-white border-t-4 border-black p-4 min-h-[220px]"></div>
         </div>
     </div>
 
     <script>
-        // Pokemon資料（16隻，包括夢夢）
-        const pokemonPool = [
+        // === Pokemon 資料 ===
+        const pokemonPool = [ /* 16隻同之前一樣 */ 
             {id:25,name:"皮卡丘",type:"normal",emoji:"⚪",front:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",back:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/25.png"},
             {id:1,name:"妙蛙種子",type:"grass",emoji:"🌿",front:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png",back:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/1.png"},
             {id:4,name:"小火龍",type:"fire",emoji:"🔥",front:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png",back:"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/4.png"},
@@ -108,25 +95,19 @@
 
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        // BGM (8-bit Pokémon 戰鬥風格 loop)
+        // BGM + 音效（不變）
         let bgmInterval;
-        function startBGM() {
+        function startBGM() { /* 同之前 */ 
             if (bgmInterval) return;
             bgmInterval = setInterval(() => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'square';
-                osc.frequency.value = 220 + Math.random() * 80;
-                gain.gain.value = 0.08;
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.type = 'square'; osc.frequency.value = 220 + Math.random()*80; gain.gain.value = 0.08;
                 osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start();
-                setTimeout(() => osc.stop(), 180);
+                osc.start(); setTimeout(() => osc.stop(), 180);
             }, 320);
         }
-
-        function playSound(type) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+        function playSound(type) { /* 同之前 */ 
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
             osc.connect(gain); gain.connect(audioCtx.destination);
             if (type === 'correct') { osc.frequency.value = 880; gain.gain.value = 0.3; osc.type = 'sine'; setTimeout(() => osc.stop(), 150); }
             if (type === 'wrong') { osc.frequency.value = 180; gain.gain.value = 0.4; osc.type = 'sawtooth'; setTimeout(() => osc.stop(), 300); }
@@ -136,131 +117,107 @@
             osc.start();
         }
 
-        // 屬性相剋 + 新機制
-        function getMultiplier(atkType, defType) {
-            if (atkType === 'normal' || !['water','fire','grass'].includes(atkType) || !['water','fire','grass'].includes(defType)) return 1;
-            const chart = { water: {fire:2, grass:0.5}, fire: {grass:2, water:0.5}, grass: {water:2, fire:0.5} };
-            return chart[atkType][defType];
-        }
-
+        // 傷害計算（不變）
         function calculateDamage(atkType, playerType, defType) {
             let base = 18 + Math.floor(Math.random() * 11);
-            let multiplier = getMultiplier(atkType, defType);
+            let multiplier = 1;
+            if (atkType === 'water' && defType === 'fire') multiplier = 2;
+            if (atkType === 'fire' && defType === 'grass') multiplier = 2;
+            if (atkType === 'grass' && defType === 'water') multiplier = 2;
+            if (atkType === 'water' && defType === 'grass') multiplier = 0.5;
+            if (atkType === 'fire' && defType === 'water') multiplier = 0.5;
+            if (atkType === 'grass' && defType === 'fire') multiplier = 0.5;
 
-            // STAB: 自己屬性 +50%
             let stab = (atkType === playerType) ? 1.5 : 1;
-
-            // 被剋制屬性 -50%
-            let weak = 1;
-            if ((playerType === 'fire' && atkType === 'water') ||
-                (playerType === 'grass' && atkType === 'fire') ||
-                (playerType === 'water' && atkType === 'grass')) weak = 0.5;
-
-            // 非普通 20% 暴擊 +50%
-            let crit = 1;
-            let isCrit = false;
-            if (atkType !== 'normal' && Math.random() < 0.2) {
-                crit = 1.5;
-                isCrit = true;
-                playSound('crit');
-            }
+            let weak = ((playerType === 'fire' && atkType === 'water') || 
+                       (playerType === 'grass' && atkType === 'fire') || 
+                       (playerType === 'water' && atkType === 'grass')) ? 0.5 : 1;
+            let crit = 1, isCrit = false;
+            if (atkType !== 'normal' && Math.random() < 0.2) { crit = 1.5; isCrit = true; playSound('crit'); }
 
             return { dmg: Math.floor(base * multiplier * stab * weak * crit), isCrit };
         }
 
-        function shuffle(array) {
-            return array.sort(() => Math.random() - 0.5);
-        }
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
 
-        function showSelection() {
+        function showSelection() { /* 同之前 */ 
             const grid = document.getElementById('pokemon-grid');
             grid.innerHTML = '';
-            pokemonPool.forEach(poke => {
+            pokemonPool.forEach(p => {
                 const card = document.createElement('div');
-                card.className = `bg-white border-4 border-black p-4 text-center cursor-pointer`;
-                card.innerHTML = `
-                    <img src="${poke.front}" class="pokemon-img mx-auto mb-3">
-                    <h3 class="text-2xl font-bold">${poke.name}</h3>
-                    <p class="text-sm">${poke.emoji} ${poke.type.toUpperCase()}</p>
-                `;
-                card.onclick = () => selectPlayer(poke);
+                card.className = "bg-white border-4 border-black p-4 text-center cursor-pointer";
+                card.innerHTML = `<img src="${p.front}" class="pokemon-img mx-auto mb-3"><div class="font-bold">${p.name}</div><div class="text-sm">${p.emoji} ${p.type.toUpperCase()}</div>`;
+                card.onclick = () => selectPlayer(p);
                 grid.appendChild(card);
             });
         }
 
-        function selectPlayer(selected) {
+        function selectPlayer(selected) { /* 同之前 */ 
             playerPokemon = selected;
-            let possibleEnemies = pokemonPool.filter(p => p.id !== selected.id);
-            enemyPokemon = possibleEnemies[Math.floor(Math.random() * possibleEnemies.length)];
-
+            enemyPokemon = pokemonPool.filter(p => p.id !== selected.id)[Math.floor(Math.random() * 15)];
             document.getElementById('selection-screen').classList.add('hidden');
             document.getElementById('battle-screen').classList.remove('hidden');
-
             document.getElementById('player-img').src = playerPokemon.back;
             document.getElementById('enemy-img').src = enemyPokemon.front;
             document.getElementById('player-name').textContent = playerPokemon.name;
             document.getElementById('enemy-name').textContent = enemyPokemon.name;
             document.getElementById('player-type').innerHTML = `${playerPokemon.emoji} ${playerPokemon.type.toUpperCase()}`;
             document.getElementById('enemy-type').innerHTML = `${enemyPokemon.emoji} ${enemyPokemon.type.toUpperCase()}`;
-
-            playerHP = 100;
-            enemyHP = 100;
+            playerHP = enemyHP = 100;
             updateHP();
             startBGM();
             playerTurn();
         }
 
         function updateHP() {
-            const playerPercent = (playerHP / MAX_HP) * 100;
-            const enemyPercent = (enemyHP / MAX_HP) * 100;
-            document.getElementById('player-hp-fill').style.width = `${playerPercent}%`;
-            document.getElementById('enemy-hp-fill').style.width = `${enemyPercent}%`;
-            document.getElementById('player-hp-text').textContent = `${Math.max(0, Math.floor(playerHP))}/${MAX_HP}`;
-            document.getElementById('enemy-hp-text').textContent = `${Math.max(0, Math.floor(enemyHP))}/${MAX_HP}`;
+            document.getElementById('player-hp-fill').style.width = `${(playerHP/MAX_HP)*100}%`;
+            document.getElementById('enemy-hp-fill').style.width = `${(enemyHP/MAX_HP)*100}%`;
+            document.getElementById('player-hp-text').textContent = `${Math.max(0,Math.floor(playerHP))}/100`;
+            document.getElementById('enemy-hp-text').textContent = `${Math.max(0,Math.floor(enemyHP))}/100`;
         }
 
         function playerTurn() {
             document.getElementById('action-area').innerHTML = `
-                <div class="text-center">
-                    <h3 class="text-2xl font-bold mb-4">你的回合！選擇屬性攻擊</h3>
-                    <div class="grid grid-cols-2 gap-4">
-                        <button onclick="chooseType('water')" class="retro-box bg-blue-200 py-4 text-2xl">💧 水</button>
-                        <button onclick="chooseType('fire')" class="retro-box bg-red-200 py-4 text-2xl">🔥 火</button>
-                        <button onclick="chooseType('grass')" class="retro-box bg-green-200 py-4 text-2xl">🌿 葉</button>
-                        <button onclick="chooseType('normal')" class="retro-box bg-gray-200 py-4 text-2xl">⚪ 普通</button>
-                    </div>
-                </div>
-            `;
+                <div class="text-center"><h3 class="text-2xl font-bold mb-4">選擇屬性攻擊</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="retro-box bg-blue-200 py-5 text-2xl" data-type="water">💧 水</button>
+                    <button class="retro-box bg-red-200 py-5 text-2xl" data-type="fire">🔥 火</button>
+                    <button class="retro-box bg-green-200 py-5 text-2xl" data-type="grass">🌿 葉</button>
+                    <button class="retro-box bg-gray-200 py-5 text-2xl" data-type="normal">⚪ 普通</button>
+                </div></div>`;
+            document.querySelectorAll('#action-area button').forEach(btn => {
+                btn.addEventListener('click', () => { currentAttackType = btn.dataset.type; showMathQuestion(); });
+            });
         }
-
-        window.chooseType = function(typeKey) {
-            currentAttackType = typeKey;
-            showMathQuestion();
-        };
 
         function showMathQuestion() {
             let num1 = Math.floor(Math.random() * 16) + 10;
             let num2 = Math.floor(Math.random() * 10) + 5;
             let isPlus = Math.random() > 0.5;
-            let answer = isPlus ? num1 + num2 : Math.max(num1, num2) - Math.min(num1, num2);
-            currentAnswer = answer;
+            currentAnswer = isPlus ? num1 + num2 : Math.max(num1, num2) - Math.min(num1, num2);
 
-            let options = [answer];
+            let options = [currentAnswer];
             while (options.length < 4) {
-                let wrong = answer + (Math.floor(Math.random() * 9) - 4);
+                let wrong = currentAnswer + (Math.floor(Math.random() * 9) - 4);
                 if (wrong > 0 && !options.includes(wrong)) options.push(wrong);
             }
             options = shuffle(options);
 
-            document.getElementById('action-area').innerHTML = `
+            const area = document.getElementById('action-area');
+            area.innerHTML = `
                 <div class="text-center">
                     <h3 class="text-2xl font-bold mb-4">答對先攻擊！</h3>
                     <p id="question" class="text-4xl font-bold mb-6">${isPlus ? `${num1} + ${num2} = ?` : `${Math.max(num1,num2)} - ${Math.min(num1,num2)} = ?`}</p>
-                    <div class="grid grid-cols-2 gap-4">
-                        ${options.map(opt => `<button onclick="checkAnswer(${opt})" class="retro-box bg-white py-4 text-3xl font-bold">${opt}</button>`).join('')}
-                    </div>
-                </div>
-            `;
+                    <div id="options" class="grid grid-cols-2 gap-4"></div>
+                </div>`;
+            const optsDiv = document.getElementById('options');
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.textContent = opt;
+                btn.className = "retro-box bg-white py-5 text-3xl font-bold";
+                btn.addEventListener('click', () => checkAnswer(opt));
+                optsDiv.appendChild(btn);
+            });
         }
 
         window.checkAnswer = function(selected) {
@@ -269,113 +226,93 @@
                 const { dmg, isCrit } = calculateDamage(currentAttackType, playerPokemon.type, enemyPokemon.type);
                 enemyHP -= dmg;
                 if (enemyHP < 0) enemyHP = 0;
-                let msg = `✅ 答對！${playerPokemon.name} 用 <span class="text-blue-400">${getEmoji(currentAttackType)}</span> 攻擊！造成 <span class="text-red-400">${dmg}</span> 傷害！`;
+
+                let msg = `✅ 答對！${playerPokemon.name} 用 ${getEmoji(currentAttackType)} 攻擊！造成 <span class="text-red-400">${dmg}</span> 傷害！`;
                 if (isCrit) msg += ` <span class="text-yellow-400">暴擊！</span>`;
                 addLog(msg);
+
                 triggerAttackAnimation(currentAttackType, isCrit);
                 updateHP();
 
-                if (enemyHP <= 0) {
-                    endGame(true);
-                    return;
-                }
+                if (enemyHP <= 0) { endGame(true); return; }
                 setTimeout(enemyTurn, 1200);
             } else {
                 playSound('wrong');
-                addLog(`❌ 答錯！今輪攻擊失敗…`);
+                addLog("❌ 答錯！今輪失敗…");
                 setTimeout(enemyTurn, 800);
             }
         };
 
-        function getEmoji(type) {
-            if (type === 'water') return '💧 水';
-            if (type === 'fire') return '🔥 火';
-            if (type === 'grass') return '🌿 葉';
-            return '⚪ 普通';
-        }
+        function getEmoji(t) { return t==='water'?'💧 水':t==='fire'?'🔥 火':t==='grass'?'🌿 葉':'⚪ 普通'; }
 
-        function enemyTurn() {
+        function enemyTurn() { /* 同之前 */ 
             const dmg = 12 + Math.floor(Math.random() * 11);
-            playerHP -= dmg;
-            if (playerHP < 0) playerHP = 0;
-            addLog(`🔥 ${enemyPokemon.name} 用 <span class="text-red-400">反擊</span>！造成 <span class="text-red-400">${dmg}</span> 傷害！`);
+            playerHP -= dmg; if (playerHP < 0) playerHP = 0;
+            addLog(`🔥 ${enemyPokemon.name} 反擊！造成 <span class="text-red-400">${dmg}</span> 傷害！`);
             triggerEnemyAttackAnimation();
             updateHP();
-
-            if (playerHP <= 0) {
-                endGame(false);
-                return;
-            }
-            setTimeout(playerTurn, 1200);
+            if (playerHP <= 0) endGame(false); else setTimeout(playerTurn, 1200);
         }
 
         function triggerAttackAnimation(atkType, isCrit) {
             const arena = document.getElementById('battle-arena');
-            for (let i = 0; i < 3; i++) {
-                const effect = document.createElement('div');
-                effect.style.left = `${80 + Math.random() * 20}px`;
-                effect.style.bottom = `${100 + Math.random() * 20}px`;
-                if (atkType === 'water') effect.className = 'water-effect';
-                else if (atkType === 'fire') effect.className = 'fire-effect';
-                else if (atkType === 'grass') effect.className = 'grass-effect';
-                else effect.className = 'normal-effect';
-                arena.appendChild(effect);
-                setTimeout(() => arena.removeChild(effect), 800);
-            }
-            if (isCrit) {
-                const critFlash = document.createElement('div');
-                critFlash.className = 'crit-effect';
-                critFlash.style.right = '60px';
-                critFlash.style.top = '40px';
-                arena.appendChild(critFlash);
-                setTimeout(() => arena.removeChild(critFlash), 800);
-            }
-            document.getElementById('enemy-img').classList.add('shake');
-            setTimeout(() => document.getElementById('enemy-img').classList.remove('shake'), 400);
-            playSound('hit');
+            setTimeout(() => {  // 強制渲染
+                for (let i = 0; i < 4; i++) {
+                    const effect = document.createElement('div');
+                    effect.style.left = `${70 + Math.random()*30}px`;
+                    effect.style.bottom = `${80 + Math.random()*30}px`;
+                    if (atkType === 'water') effect.className = 'water-effect';
+                    else if (atkType === 'fire') effect.className = 'fire-effect';
+                    else if (atkType === 'grass') effect.className = 'grass-effect';
+                    else effect.className = 'crit-flash';
+                    arena.appendChild(effect);
+                    setTimeout(() => arena.removeChild(effect), 900);
+                }
+                if (isCrit) {
+                    const flash = document.createElement('div'); flash.className = 'crit-flash'; arena.appendChild(flash);
+                    setTimeout(() => arena.removeChild(flash), 900);
+                }
+                document.getElementById('enemy-img').classList.add('shake');
+                setTimeout(() => document.getElementById('enemy-img').classList.remove('shake'), 500);
+                playSound('hit');
+            }, 10);
         }
 
         function triggerEnemyAttackAnimation() {
             const arena = document.getElementById('battle-arena');
-            for (let i = 0; i < 2; i++) {
-                const effect = document.createElement('div');
-                effect.className = 'fire-effect';
-                effect.style.right = `${80 + Math.random() * 20}px`;
-                effect.style.top = `${50 + Math.random() * 20}px`;
-                arena.appendChild(effect);
-                setTimeout(() => arena.removeChild(effect), 800);
-            }
-            document.getElementById('player-img').classList.add('shake');
-            setTimeout(() => document.getElementById('player-img').classList.remove('shake'), 400);
-            playSound('hit');
+            setTimeout(() => {
+                for (let i = 0; i < 2; i++) {
+                    const effect = document.createElement('div');
+                    effect.className = 'fire-effect';
+                    effect.style.right = `${70 + Math.random()*30}px`;
+                    effect.style.top = `${40 + Math.random()*30}px`;
+                    arena.appendChild(effect);
+                    setTimeout(() => arena.removeChild(effect), 900);
+                }
+                document.getElementById('player-img').classList.add('shake');
+                setTimeout(() => document.getElementById('player-img').classList.remove('shake'), 500);
+            }, 10);
         }
 
         function addLog(msg) {
             const p = document.createElement('p');
             p.innerHTML = msg;
-            p.className = 'text-sm mb-2';
+            p.className = 'text-sm mb-2 border-b pb-1';
             document.getElementById('action-area').appendChild(p);
-            document.getElementById('action-area').scrollTop = document.getElementById('action-area').scrollHeight;
+            document.getElementById('action-area').scrollTop = 9999;
         }
 
-        function endGame(playerWin) {
+        function endGame(win) {
             clearInterval(bgmInterval);
             playSound('win');
             document.getElementById('action-area').innerHTML = `
                 <div class="text-center py-10">
-                    <h2 class="text-5xl font-bold mb-6 ${playerWin ? 'text-yellow-400' : 'text-red-400'}">
-                        ${playerWin ? '🎉 你贏咗！' : '💥 你輸咗…'}
-                    </h2>
-                    <button onclick="restartGame()" class="bg-yellow-400 text-black font-bold text-xl px-12 py-5 rounded-3xl">
-                        再玩一次
-                    </button>
-                </div>
-            `;
+                    <h2 class="text-5xl font-bold mb-6 ${win?'text-yellow-400':'text-red-400'}">${win?'🎉 你贏咗！':'💥 你輸咗…'}</h2>
+                    <button onclick="restartGame()" class="bg-yellow-400 text-black font-bold text-xl px-12 py-5 rounded-3xl">再玩一次</button>
+                </div>`;
         }
 
-        function restartGame() {
-            location.reload();
-        }
+        function restartGame() { location.reload(); }
 
         // 啟動
         showSelection();
